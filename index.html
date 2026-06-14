@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>粒子連線動畫</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:white;
+    font-family:Arial,sans-serif;
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+}
+
+.title{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    z-index:10;
+}
+
+.title h1{
+    font-size:48px;
+    color:black;
+}
+
+.title p{
+    margin-top:10px;
+    font-size:20px;
+    color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="title">
+    <h1>我的動態網頁作業</h1>
+    <p>HTML + CSS + JavaScript 粒子連線動畫</p>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+class Particle{
+    constructor(x,y){
+        this.x = x;
+        this.y = y;
+        this.size = 3;
+        this.speedX = (Math.random()-0.5)*2;
+        this.speedY = (Math.random()-0.5)*2;
+    }
+
+    update(){
+        this.x += this.speedX;
+        this.y += this.speedY;
+    }
+
+    draw(){
+        ctx.fillStyle = "black";
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+window.addEventListener("mousemove",(e)=>{
+
+    for(let i=0;i<5;i++){
+        particles.push(
+            new Particle(e.clientX,e.clientY)
+        );
+    }
+
+});
+
+function connectParticles(){
+
+    for(let a=0;a<particles.length;a++){
+
+        for(let b=a+1;b<particles.length;b++){
+
+            let dx = particles[a].x - particles[b].x;
+            let dy = particles[a].y - particles[b].y;
+
+            let distance = Math.sqrt(dx*dx + dy*dy);
+
+            if(distance < 100){
+
+                ctx.strokeStyle =
+                `rgba(0,0,0,${1-distance/100})`;
+
+                ctx.lineWidth = 1;
+
+                ctx.beginPath();
+                ctx.moveTo(
+                    particles[a].x,
+                    particles[a].y
+                );
+
+                ctx.lineTo(
+                    particles[b].x,
+                    particles[b].y
+                );
+
+                ctx.stroke();
+            }
+        }
+    }
+}
+
+function animate(){
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    for(let i=0;i<particles.length;i++){
+
+        particles[i].update();
+        particles[i].draw();
+
+        if(
+            particles[i].x < -50 ||
+            particles[i].x > canvas.width+50 ||
+            particles[i].y < -50 ||
+            particles[i].y > canvas.height+50
+        ){
+            particles.splice(i,1);
+            i--;
+        }
+    }
+
+    connectParticles();
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+});
+
+</script>
+
+</body>
+</html>
